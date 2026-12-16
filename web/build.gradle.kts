@@ -13,6 +13,7 @@ val gdxTeaVMVersion = "1.7.1"
 val appName = project.extra["appName"] as String
 val appVersionName = project.extra["appVersionName"] as String
 val appVersionCode = project.extra["appVersionCode"] as Int
+val gdxVersion = project.extra["gdxVersion"] as String
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -25,6 +26,7 @@ tasks.withType<JavaCompile>().configureEach {
 
 dependencies {
     implementation(project(":core"))
+    implementation("com.badlogicgames.gdx:gdx-freetype:$gdxVersion")
     implementation("com.github.xpenatan.gdx-teavm:gdx-freetype-web:$gdxTeaVMVersion")
     implementation("com.github.xpenatan.gdx-teavm:gdx-controllers-web:$gdxTeaVMVersion")
 }
