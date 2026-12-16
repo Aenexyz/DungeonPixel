@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -79,7 +80,7 @@ public class ItemStatusHandler<T extends Item> {
 	
 	public void save( Bundle bundle ) {
 		for (int i=0; i < items.length; i++) {
-			String itemName = items[i].getSimpleName();
+			String itemName = Reflection.getSimpleName(items[i]);
 			bundle.put( itemName + PFX_LABEL, itemLabels.get( items[i] ) );
 			bundle.put( itemName + PFX_KNOWN, known.contains( items[i] ) );
 		}
@@ -90,7 +91,7 @@ public class ItemStatusHandler<T extends Item> {
 		for (Item item : itemsToSave){
 			if (items.contains(item.getClass())){
 				Class<? extends T> cls = items.get(items.indexOf(item.getClass()));
-				String itemName = cls.getSimpleName();
+				String itemName = Reflection.getSimpleName(cls);
 				bundle.put( itemName + PFX_LABEL, itemLabels.get( cls ) );
 				bundle.put( itemName + PFX_KNOWN, known.contains( cls ) );
 			}
@@ -102,7 +103,7 @@ public class ItemStatusHandler<T extends Item> {
 		for (Class<?extends Item> cls : clsToSave){
 			if (items.contains(cls)){
 				Class<? extends T> toSave = items.get(items.indexOf(cls));
-				String itemName = toSave.getSimpleName();
+				String itemName = Reflection.getSimpleName(toSave);
 				bundle.put( itemName + PFX_LABEL, itemLabels.get( toSave ) );
 				bundle.put( itemName + PFX_KNOWN, known.contains( toSave ) );
 			}
@@ -116,7 +117,7 @@ public class ItemStatusHandler<T extends Item> {
 		for (int i=0; i < items.length; i++) {
 
 			Class<? extends T> item = items[i];
-			String itemName = item.getSimpleName();
+			String itemName = Reflection.getSimpleName(item);
 
 			if (bundle.contains( itemName + PFX_LABEL )) {
 
@@ -137,7 +138,7 @@ public class ItemStatusHandler<T extends Item> {
 
 		for (Class<? extends T> item : unlabelled){
 
-			String itemName = item.getSimpleName();
+			String itemName = Reflection.getSimpleName(item);
 
 			int index = Random.Int( labelsLeft.size() );
 

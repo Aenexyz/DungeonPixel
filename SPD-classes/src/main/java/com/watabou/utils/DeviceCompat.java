@@ -21,10 +21,9 @@
 
 package com.watabou.utils;
 
+import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.utils.Os;
-import com.badlogic.gdx.utils.SharedLibraryLoader;
 import com.watabou.noosa.Game;
 
 //TODO migrate to platformSupport class
@@ -35,16 +34,25 @@ public class DeviceCompat {
 		return Gdx.app.getVersion();
 	}
 
+	//uses the application type rather than SharedLibraryLoader.os, as the latter is not available on all platforms (e.g. web)
+	private static boolean isAppType( Application.ApplicationType type ){
+		return Gdx.app != null && Gdx.app.getType() == type;
+	}
+
 	public static boolean isAndroid(){
-		return SharedLibraryLoader.os == Os.Android;
+		return isAppType(Application.ApplicationType.Android);
 	}
 
 	public static boolean isiOS(){
-		return SharedLibraryLoader.os == Os.IOS;
+		return isAppType(Application.ApplicationType.iOS);
 	}
 
 	public static boolean isDesktop(){
-		return SharedLibraryLoader.os == Os.Windows || SharedLibraryLoader.os == Os.MacOsX || SharedLibraryLoader.os == Os.Linux;
+		return isAppType(Application.ApplicationType.Desktop);
+	}
+
+	public static boolean isWeb(){
+		return isAppType(Application.ApplicationType.WebGL);
 	}
 
 	public static boolean hasHardKeyboard(){

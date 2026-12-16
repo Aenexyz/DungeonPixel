@@ -348,7 +348,8 @@ public class Bundle {
 
 	public void put( String key, Class value ){
 		try {
-			data.put( key, value );
+			//stored in the same format as Class.toString(), but without relying on runtime class metadata
+			data.put( key, value == null ? null : "class " + Reflection.getName(value) );
 		} catch (JSONException e) {
 			Game.reportException(e);
 		}
@@ -366,7 +367,7 @@ public class Bundle {
 		if (object != null) {
 			try {
 				Bundle bundle = new Bundle();
-				bundle.put( CLASS_NAME, object.getClass().getName() );
+				bundle.put( CLASS_NAME, Reflection.getName(object.getClass()) );
 				object.storeInBundle( bundle );
 				data.put( key, bundle.data );
 			} catch (JSONException e) {
@@ -449,7 +450,7 @@ public class Bundle {
 		try {
 			JSONArray jsonArray = new JSONArray();
 			for (int i=0; i < array.length; i++) {
-				jsonArray.put( i, array[i].getName() );
+				jsonArray.put( i, Reflection.getName(array[i]) );
 			}
 			data.put( key, jsonArray );
 		} catch (JSONException e) {
@@ -466,7 +467,7 @@ public class Bundle {
 				Class cl = object.getClass();
 				if ((!Reflection.isMemberClass(cl) || Reflection.isStatic(cl))) {
 					Bundle bundle = new Bundle();
-					bundle.put(CLASS_NAME, cl.getName());
+					bundle.put(CLASS_NAME, Reflection.getName(cl));
 					object.storeInBundle(bundle);
 					array.put(bundle.data);
 				}
@@ -554,7 +555,7 @@ public class Bundle {
 	}
 	
 	public static void addAlias( Class<?> cl, String alias ) {
-		aliases.put( alias, cl.getName() );
+		aliases.put( alias, Reflection.getName(cl) );
 	}
 	
 }

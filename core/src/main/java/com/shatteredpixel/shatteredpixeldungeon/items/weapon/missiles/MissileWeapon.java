@@ -57,6 +57,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
+import com.watabou.utils.Reflection;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -568,7 +569,7 @@ abstract public class MissileWeapon extends Weapon {
 			}
 
 			//hashcode check is for pre-3.2 saves, 0 check is for darts
-			if (quantity > defaultQuantity() && setID != 0 && setID != getClass().getSimpleName().hashCode()){
+			if (quantity > defaultQuantity() && setID != 0 && setID != Reflection.getSimpleName(getClass()).hashCode()){
 				quantity = defaultQuantity();
 				durability = MAX_DURABILITY;
 			}
@@ -780,7 +781,7 @@ abstract public class MissileWeapon extends Weapon {
 			//darts already do this though and need no conversion
 			} else if (!(this instanceof Dart)){
 				levelKnown = cursedKnown = true;
-				setID = getClass().getSimpleName().hashCode();
+				setID = Reflection.getSimpleName(getClass()).hashCode();
 			}
 		}
 

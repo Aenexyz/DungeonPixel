@@ -142,6 +142,7 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.Callback;
+import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.Point;
@@ -807,6 +808,13 @@ public class GameScene extends PixelScene {
 		if (actorThread == null || !actorThread.isAlive()) {
 			return true;
 		}
+		//on web, threads are cooperative and the render thread cannot block.
+		// The actor thread can only be paused at a wait() point when we get here,
+		// so we just signal it and let it process the interrupt when it next resumes.
+		if (DeviceCompat.isWeb()){
+			if (interrupt) actorThread.interrupt();
+			return true;
+		}
 		synchronized (actorThread) {
 			if (interrupt) actorThread.interrupt();
 			try {
@@ -886,11 +894,12 @@ public class GameScene extends PixelScene {
 				};
 
 				//if cpu cores are limited, game should prefer drawing the current frame
-				if (Runtime.getRuntime().availableProcessors() == 1) {
+				if (!DeviceCompat.isWeb() && Runtime.getRuntime().availableProcessors() == 1) {
 					actorThread.setPriority(Thread.NORM_PRIORITY - 1);
 				}
 				actorThread.setName("SHPD Actor Thread");
-				Thread.currentThread().setName("SHPD Render Thread");
+				//on web, Thread.currentThread() is not reliable outside of started threads
+				if (!DeviceCompat.isWeb()) Thread.currentThread().setName("SHPD Render Thread");
 				Actor.keepActorThreadAlive = true;
 				actorThread.start();
 			} else if (notifyDelay <= 0f) {

@@ -1,11 +1,24 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        google()
+    }
+}
+
 //core game code modules
 include ':SPD-classes'
 include ':core'
 
 //platform modules
-include ':android'
-include ':ios'
-include ':desktop'
+//pass -PwebOnly=true to build just the browser version (skips Android/iOS/desktop configuration)
+def webOnly = providers.gradleProperty('webOnly').getOrElse('false') == 'true'
+if (!webOnly) {
+    include ':android'
+    include ':ios'
+    include ':desktop'
+}
+include ':web'
 
 //service modules
 include ':services'

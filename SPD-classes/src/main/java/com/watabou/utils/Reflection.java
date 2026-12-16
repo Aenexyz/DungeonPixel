@@ -25,32 +25,68 @@ import com.badlogic.gdx.utils.reflect.ClassReflection;
 import com.watabou.noosa.Game;
 
 //wrapper for libGDX reflection
+//Platforms without full JVM reflection (e.g. the web/TeaVM build) can install a Provider,
+// which is consulted before falling back to libGDX reflection.
 public class Reflection {
-	
+
+	public interface Factory {
+		Object create();
+	}
+
+	public interface Provider {
+		//each method returns null if the provider has no information about the class
+		Class forName( String name );
+		Object newInstance( Class cls ) throws Exception;
+		Boolean isMemberClass( Class cls );
+		Boolean isStatic( Class cls );
+		String getName( Class cls );
+		String getSimpleName( Class cls );
+		Class getSuperclass( Class cls );
+	}
+
+	private static Provider provider = null;
+
+	public static void setProvider( Provider p ){
+		provider = p;
+	}
+
 	public static boolean isMemberClass( Class cls ){
+		if (provider != null){
+			Boolean result = provider.isMemberClass(cls);
+			if (result != null) return result;
+		}
 		return ClassReflection.isMemberClass(cls);
 	}
 	
 	public static boolean isStatic( Class cls ){
+		if (provider != null){
+			Boolean result = provider.isStatic(cls);
+			if (result != null) return result;
+		}
 		return ClassReflection.isStaticClass(cls);
 	}
 	
 	public static <T> T newInstance( Class<T> cls ){
 		try {
-			return ClassReflection.newInstance(cls);
+			return newInstanceUnhandled(cls);
 		} catch (Exception e) {
 			Game.reportException(e);
 			return null;
 		}
 	}
 	
+	@SuppressWarnings("unchecked")
 	public static <T> T newInstanceUnhandled( Class<T> cls ) throws Exception {
+		if (provider != null){
+			Object result = provider.newInstance(cls);
+			if (result != null) return (T) result;
+		}
 		return ClassReflection.newInstance(cls);
 	}
 	
 	public static Class forName( String name ){
 		try {
-			return ClassReflection.forName( name );
+			return forNameUnhandled(name);
 		} catch (Exception e) {
 			Game.reportException(e);
 			return null;
@@ -58,7 +94,35 @@ public class Reflection {
 	}
 	
 	public static Class forNameUnhandled( String name ) throws Exception {
+		if (provider != null){
+			Class result = provider.forName(name);
+			if (result != null) return result;
+		}
 		return ClassReflection.forName( name );
+	}
+
+	public static String getName( Class cls ){
+		if (provider != null){
+			String result = provider.getName(cls);
+			if (result != null) return result;
+		}
+		return cls.getName();
+	}
+
+	public static String getSimpleName( Class cls ){
+		if (provider != null){
+			String result = provider.getSimpleName(cls);
+			if (result != null) return result;
+		}
+		return cls.getSimpleName();
+	}
+
+	public static Class getSuperclass( Class cls ){
+		if (provider != null){
+			Class result = provider.getSuperclass(cls);
+			if (result != null) return result;
+		}
+		return cls.getSuperclass();
 	}
 	
 }

@@ -31,6 +31,7 @@ import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.math.Affine2;
 import com.badlogic.gdx.math.Matrix4;
 import com.watabou.glwrap.Matrix;
+import com.watabou.utils.DeviceCompat;
 import com.watabou.glwrap.Quad;
 
 import java.nio.Buffer;
@@ -97,7 +98,8 @@ public class RenderedText extends Image {
 	
 	private synchronized void measure(){
 		
-		if (Thread.currentThread().getName().equals("SHPD Actor Thread")){
+		//on web threads are cooperative (so this is safe), and Thread.currentThread() is unreliable
+		if (!DeviceCompat.isWeb() && "SHPD Actor Thread".equals(Thread.currentThread().getName())){
 			throw new RuntimeException("Text measured from the actor thread!");
 		}
 		
