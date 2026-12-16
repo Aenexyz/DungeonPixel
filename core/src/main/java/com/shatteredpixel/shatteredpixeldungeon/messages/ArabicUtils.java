@@ -121,7 +121,7 @@ public class ArabicUtils {
 				boolean arabicWord = false;
 				int j = i + 1;
 				while (j < input.length() && !splitOn(input.charAt(j))) {
-					if (Character.UnicodeBlock.of(input.charAt(j)) == Character.UnicodeBlock.ARABIC) {
+					if (input.charAt(j) >= 0x0600 && input.charAt(j) <= 0x06FF) { //Arabic unicode block
 						arabicWord = true;
 					}
 					j++;
