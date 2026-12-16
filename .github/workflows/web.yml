@@ -48,7 +48,7 @@ jobs:
 
       - name: Smoke test in headless Chromium
         env:
-          STEPS: ${{ github.event.inputs.steps || '[{"wait":20,"snap":"load"},{"wait":25,"snap":"title"},{"click":[640,360],"wait":3,"snap":"click1"},{"wait":10,"snap":"later"}]' }}
+          STEPS: ${{ github.event.inputs.steps || '[{"wait":25,"snap":"title"},{"click":[640,462],"wait":4,"snap":"heroselect"},{"click":[640,600],"wait":3,"snap":"click2"},{"click":[640,650],"wait":3,"snap":"click3"},{"wait":12,"snap":"ingame"},{"click":[700,360],"wait":4,"snap":"moved"},{"key":"Escape","wait":3,"snap":"esc"}]' }}
         run: |
           cd web/smoketest
           npm init -y >/dev/null
