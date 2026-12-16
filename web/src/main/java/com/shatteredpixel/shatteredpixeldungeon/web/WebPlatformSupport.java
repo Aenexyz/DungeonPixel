@@ -43,13 +43,22 @@ public class WebPlatformSupport extends PlatformSupport {
 		return true;
 	}
 
+	private boolean firstUpdate = true;
+
 	@Override
 	public void updateSystemUI() {
+		//browsers only allow entering fullscreen in response to user input,
+		// so on startup we always begin windowed and reflect that in settings
+		if (firstUpdate){
+			firstUpdate = false;
+			if (SPDSettings.fullscreen() && !Gdx.graphics.isFullscreen()){
+				SPDSettings.put( SPDSettings.KEY_FULLSCREEN, false );
+			}
+			return;
+		}
 		Gdx.app.postRunnable( new Runnable() {
 			@Override
 			public void run() {
-				//browsers only allow entering fullscreen in response to user input,
-				// so this may silently fail when called at startup
 				if (SPDSettings.fullscreen()){
 					if (!Gdx.graphics.isFullscreen()) {
 						Gdx.graphics.setFullscreenMode( Gdx.graphics.getDisplayMode() );

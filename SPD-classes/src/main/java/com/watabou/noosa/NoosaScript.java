@@ -73,13 +73,61 @@ public class NoosaScript extends Script {
 		
 	}
 
+	//WebGL does not support client-side vertex/index arrays,
+	// so on web we stream that data through dynamic GPU buffers instead
+	private static final boolean STREAM_CLIENT_ARRAYS = DeviceCompat.isWeb();
+	private static int streamVertexBuffer = -1;
+	private static int streamIndexBuffer = -1;
+
+	//points the XY and UV attributes at interleaved vertex data held in client memory
+	//floatCount is the number of floats which will be read, or -1 for the whole buffer
+	private void pointToVertices( FloatBuffer vertices, int floatCount ){
+		if (!STREAM_CLIENT_ARRAYS) {
+			((Buffer)vertices).position( 0 );
+			aXY.vertexPointer( 2, 4, vertices );
+
+			((Buffer)vertices).position( 2 );
+			aUV.vertexPointer( 2, 4, vertices );
+			return;
+		}
+
+		if (streamVertexBuffer == -1){
+			streamVertexBuffer = Gdx.gl.glGenBuffer();
+		}
+		Gdx.gl.glBindBuffer( Gdx.gl.GL_ARRAY_BUFFER, streamVertexBuffer );
+
+		int oldLimit = ((Buffer)vertices).limit();
+		((Buffer)vertices).position( 0 );
+		if (floatCount >= 0 && floatCount < oldLimit) ((Buffer)vertices).limit( floatCount );
+		Gdx.gl.glBufferData( Gdx.gl.GL_ARRAY_BUFFER, ((Buffer)vertices).remaining() * 4, vertices, Gdx.gl.GL_STREAM_DRAW );
+		((Buffer)vertices).limit( oldLimit );
+		((Buffer)vertices).position( 0 );
+
+		aXY.vertexBuffer( 2, 4, 0 );
+		aUV.vertexBuffer( 2, 4, 2 );
+
+		Gdx.gl.glBindBuffer( Gdx.gl.GL_ARRAY_BUFFER, 0 );
+	}
+
 	public void drawElements( FloatBuffer vertices, ShortBuffer indices, int size ) {
 
-		((Buffer)vertices).position( 0 );
-		aXY.vertexPointer( 2, 4, vertices );
+		pointToVertices( vertices, -1 );
 
-		((Buffer)vertices).position( 2 );
-		aUV.vertexPointer( 2, 4, vertices );
+		if (STREAM_CLIENT_ARRAYS){
+			if (streamIndexBuffer == -1){
+				streamIndexBuffer = Gdx.gl.glGenBuffer();
+			}
+			Gdx.gl.glBindBuffer( Gdx.gl.GL_ELEMENT_ARRAY_BUFFER, streamIndexBuffer );
+			int oldLimit = ((Buffer)indices).limit();
+			int oldPos = ((Buffer)indices).position();
+			((Buffer)indices).limit( Math.min(oldLimit, oldPos + size) );
+			Gdx.gl.glBufferData( Gdx.gl.GL_ELEMENT_ARRAY_BUFFER, ((Buffer)indices).remaining() * 2, indices, Gdx.gl.GL_STREAM_DRAW );
+			((Buffer)indices).limit( oldLimit );
+			((Buffer)indices).position( oldPos );
+			Gdx.gl20.glDrawElements( Gdx.gl20.GL_TRIANGLES, size, Gdx.gl20.GL_UNSIGNED_SHORT, 0 );
+			Quad.bindIndices();
+			return;
+		}
 
 		Quad.releaseIndices();
 		Gdx.gl20.glDrawElements( Gdx.gl20.GL_TRIANGLES, size, Gdx.gl20.GL_UNSIGNED_SHORT, indices );
@@ -88,11 +136,7 @@ public class NoosaScript extends Script {
 
 	public void drawQuad( FloatBuffer vertices ) {
 
-		((Buffer)vertices).position( 0 );
-		aXY.vertexPointer( 2, 4, vertices );
-
-		((Buffer)vertices).position( 2 );
-		aUV.vertexPointer( 2, 4, vertices );
+		pointToVertices( vertices, 16 );
 		
 		Gdx.gl20.glDrawElements( Gdx.gl20.GL_TRIANGLES, Quad.SIZE, Gdx.gl20.GL_UNSIGNED_SHORT, 0 );
 	}
@@ -117,11 +161,7 @@ public class NoosaScript extends Script {
 			return;
 		}
 
-		((Buffer)vertices).position( 0 );
-		aXY.vertexPointer( 2, 4, vertices );
-
-		((Buffer)vertices).position( 2 );
-		aUV.vertexPointer( 2, 4, vertices );
+		pointToVertices( vertices, 16 * size );
 		
 		Gdx.gl20.glDrawElements( Gdx.gl20.GL_TRIANGLES, Quad.SIZE * size, Gdx.gl20.GL_UNSIGNED_SHORT, 0 );
 	}
